@@ -1,486 +1,607 @@
 
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f5f7fb" />
-  <meta name="description" content="Ubah banyak foto menjadi satu file PDF secara gratis. Foto diproses langsung di perangkat tanpa diunggah ke server." />
-  <title>Photo to PDF — Konversi Foto ke PDF</title>
-</head>
-
-<body>
-  <div id="app">
-
-    <!-- HEADER -->
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="Photo to PDF beranda">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"
-              stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-            <path d="M14 3.75v4h4M8 14l2.2-2.2 2.1 2.1 1.7-1.7L17 15.2M8 17.5h9"
-              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-
-        <span class="brand-name">Photo<span>toPDF</span></span>
-      </a>
-
-      <div class="topbar-note">
-        <span class="privacy-dot"></span>
-        Diproses privat di perangkat Anda
-      </div>
-    </header>
-
-    <!-- MAIN -->
-    <main id="top" class="page-shell">
-
-      <!-- HERO -->
-      <section class="hero">
-        <div class="eyebrow">
-          <span class="eyebrow-line"></span>
-          KONVERSI DOKUMEN GRATIS
-        </div>
-
-        <h1>
-          Foto menjadi PDF.<br />
-          <span>Rapi, utuh, dan mudah.</span>
-        </h1>
-
-        <p class="hero-copy">
-          Gabungkan foto menjadi satu dokumen PDF. Crop setiap foto secara
-          manual, atur urutan, ukuran kertas, orientasi, dan margin sebelum mengunduh.
-        </p>
-
-        <div class="hero-points">
-          <span>
-            <svg viewBox="0 0 20 20">
-              <path d="m4 10 4 4 8-8"/>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="description" content="Konversi foto, Word, PDF, CSV, dan Excel langsung di browser. File diproses di perangkat tanpa diunggah ke server." />
+    <title>Document Converter — Photo, Word, PDF, CSV & Excel</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Photo to PDF beranda">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"
+                stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M14 3.75v4h4M8 14l2.2-2.2 2.1 2.1 1.7-1.7L17 15.2M8 17.5h9"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            Crop manual opsional
           </span>
-
-          <span>
-            <svg viewBox="0 0 20 20">
-              <path d="m4 10 4 4 8-8"/>
-            </svg>
-            Tanpa kompresi foto
-          </span>
-
-          <span>
-            <svg viewBox="0 0 20 20">
-              <path d="m4 10 4 4 8-8"/>
-            </svg>
-            Tanpa upload ke server
-          </span>
-        </div>
-      </section>
-
-      <!-- WORKSPACE -->
-      <section class="workspace" aria-label="Alat konversi foto ke PDF">
-
-        <!-- PHOTO UPLOAD -->
-        <div class="workspace-main">
-
-          <div class="section-heading">
-            <div>
-              <div class="step-label">
-                <span>01</span>
-                TAMBAHKAN FOTO
-              </div>
-
-              <h2>Masukkan gambar</h2>
-              <p>Pilih satu atau beberapa foto sekaligus.</p>
-            </div>
-
-            <span id="photoCount" class="count-pill">0 foto</span>
-          </div>
-
-          <!-- DROPZONE -->
-          <div
-            id="dropzone"
-            class="dropzone"
-            role="button"
-            tabindex="0"
-            aria-label="Pilih atau jatuhkan foto di sini"
-          >
-            <div class="upload-icon">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"
-                  stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
-            <div class="drop-title">Tarik foto ke sini</div>
-            <div class="drop-subtitle">atau pilih dari perangkat Anda</div>
-
-            <button id="browseButton" class="button button-primary" type="button">
-              Pilih foto
-            </button>
-
-            <div class="file-types">JPG · PNG · WEBP</div>
-          </div>
-
-          <input
-            id="fileInput"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            hidden
-          />
-
-          <input
-            id="cameraInput"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            hidden
-          />
-
-          <!-- PHOTO LIST -->
-          <div id="photoSection" class="photo-section" hidden>
-
-            <div class="photo-list-heading">
-              <div>
-                <h3>Daftar foto</h3>
-                <p>Seret untuk mengubah urutan halaman PDF.</p>
-              </div>
-
-              <div class="photo-actions">
-
-                <button
-                  id="cameraButton"
-                  class="button button-secondary button-small"
-                  type="button"
-                  title="Ambil foto dari kamera"
-                >
-                  <svg viewBox="0 0 20 20" fill="none">
-                    <path d="M3 6.5h3l1.3-2h5.4l1.3 2h3A1.5 1.5 0 0 1 18.5 8v7A1.5 1.5 0 0 1 17 16.5H3A1.5 1.5 0 0 1 1.5 15V8A1.5 1.5 0 0 1 3 6.5Z"
-                      stroke="currentColor" stroke-width="1.5"/>
-                    <circle cx="10" cy="11" r="3"
-                      stroke="currentColor" stroke-width="1.5"/>
-                  </svg>
-                  Kamera
-                </button>
-
-                <button
-                  id="addMoreButton"
-                  class="button button-secondary button-small"
-                  type="button"
-                >
-                  <svg viewBox="0 0 20 20" fill="none">
-                    <path d="M10 4v12M4 10h12"
-                      stroke="currentColor" stroke-width="1.7"
-                      stroke-linecap="round"/>
-                  </svg>
-                  Tambah
-                </button>
-
-              </div>
-            </div>
-
-            <div id="photoList" class="photo-list"></div>
-          </div>
-
-          <!-- EMPTY STATE -->
-          <div id="emptyHint" class="empty-hint">
-            <span class="hint-icon">
-              <svg viewBox="0 0 20 20" fill="none">
-                <path d="M10 2.5v15M2.5 10h15"
-                  stroke="currentColor" stroke-width="1.4"
-                  stroke-linecap="round"/>
-              </svg>
-            </span>
-
-            <span>Belum ada foto. Tambahkan foto untuk mulai membuat PDF.</span>
-          </div>
-
-          <!-- STATUS -->
-          <div
-            id="statusMessage"
-            class="status-message"
-            role="status"
-            aria-live="polite"
-            hidden
-          ></div>
-
-        </div>
-
-        <!-- PDF SETTINGS -->
-        <aside class="settings-panel">
-
-          <div class="step-label">
-            <span>02</span>
-            PENGATURAN PDF
-          </div>
-
-          <h2>Atur dokumen</h2>
-          <p class="settings-intro">
-            Pengaturan diterapkan ke setiap halaman PDF.
-          </p>
-
-          <label class="field-label" for="paperSize">
-            Ukuran kertas
-          </label>
-
-          <select id="paperSize" class="select-control">
-            <option value="a4" selected>A4 — 210 × 297 mm</option>
-            <option value="a5">A5 — 148 × 210 mm</option>
-            <option value="letter">Letter — 216 × 279 mm</option>
-            <option value="legal">Legal — 216 × 356 mm</option>
-          </select>
-
-          <label class="field-label" for="orientation">
-            Orientasi halaman
-          </label>
-
-          <select id="orientation" class="select-control">
-            <option value="auto" selected>Otomatis mengikuti foto</option>
-            <option value="portrait">Portrait</option>
-            <option value="landscape">Landscape</option>
-          </select>
-
-          <label class="field-label" for="margin">
-            Margin halaman
-          </label>
-
-          <select id="margin" class="select-control">
-            <option value="0">Tanpa margin</option>
-            <option value="5" selected>5 mm — Rekomendasi</option>
-            <option value="10">10 mm</option>
-            <option value="15">15 mm</option>
-            <option value="20">20 mm</option>
-          </select>
-
-          <div class="settings-divider"></div>
-
-          <!-- PDF PREVIEW -->
-          <div class="preview-heading">
-            <div>
-              <div class="step-label">
-                <span>03</span>
-                PRATINJAU
-              </div>
-
-              <h3>Tampilan halaman</h3>
-            </div>
-
-            <span id="previewCount" class="preview-count">0 halaman</span>
-          </div>
-
-          <div id="previewGrid" class="preview-grid">
-            <div class="preview-empty">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M6 3.75h8l4 4v12.5H6a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z"
-                  stroke="currentColor" stroke-width="1.5"/>
-                <path d="M14 3.75v4h4"
-                  stroke="currentColor" stroke-width="1.5"/>
-              </svg>
-              <span>Pratinjau muncul di sini</span>
-            </div>
-          </div>
-
-          <!-- DOWNLOAD -->
-          <div class="download-area">
-
-            <div class="download-info">
-              <span class="pdf-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M6 3.75h8l4 4v12.5H6a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z"
-                    stroke="currentColor" stroke-width="1.6"/>
-                  <path d="M14 3.75v4h4M7.5 14h9M7.5 17h6"
-                    stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round"/>
-                </svg>
-              </span>
-
-              <div>
-                <strong>Dokumen PDF</strong>
-                <small id="downloadSummary">Belum ada halaman</small>
-              </div>
-            </div>
-
-            <label class="field-label" for="fileName">
-              Nama file
-            </label>
-
-            <div class="filename-field">
-              <input
-                id="fileName"
-                type="text"
-                value="hasil-konversi"
-                maxlength="80"
-                autocomplete="off"
-              />
-              <span>.pdf</span>
-            </div>
-
-            <button
-              id="downloadButton"
-              class="button button-download"
-              type="button"
-              disabled
-            >
-              <svg viewBox="0 0 20 20" fill="none">
-                <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13.5v2A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-2"
-                  stroke="currentColor" stroke-width="1.7"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>Unduh PDF</span>
-            </button>
-
-            <div class="download-footnote">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M8 1.7 13 3.5v3.8c0 3.1-2.1 5.6-5 7-2.9-1.4-5-3.9-5-7V3.5l5-1.8Z"
-                  stroke="currentColor" stroke-width="1.2"/>
-                <path d="m5.7 7.8 1.5 1.5 3.2-3.2"
-                  stroke="currentColor" stroke-width="1.2"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-
-              Foto diproses lokal di browser, tidak dikirim ke server.
-            </div>
-
-          </div>
-        </aside>
-
-      </section>
-
-      <!-- HOW IT WORKS -->
-      <section class="how-it-works">
-        <div class="how-heading">
-          <span class="eyebrow-line"></span>
-          SEDERHANA DAN PRIVAT
-        </div>
-
-        <div class="how-grid">
-
-          <article>
-            <span class="how-number">01</span>
-            <h3>Masukkan foto</h3>
-            <p>Pilih beberapa foto atau ambil gambar langsung dari kamera ponsel.</p>
-          </article>
-
-          <article>
-            <span class="how-number">02</span>
-            <h3>Atur halaman</h3>
-            <p>Sesuaikan area foto dengan crop manual, susun urutan, lalu pilih ukuran kertas dan margin.</p>
-          </article>
-
-          <article>
-            <span class="how-number">03</span>
-            <h3>Unduh PDF</h3>
-            <p>Setiap foto menjadi satu halaman dan dapat langsung diunduh.</p>
-          </article>
-
-        </div>
-      </section>
-
-      <footer class="footer">
-        <span>Photo to PDF</span>
-        <span>Gratis · Tanpa akun · Pemrosesan lokal</span>
-      </footer>
-
-    </main>
-  </div>
-
-  <!-- MANUAL CROP EDITOR -->
-  <dialog id="cropDialog" class="crop-dialog" aria-labelledby="cropHeading">
-
-    <div class="crop-dialog-shell">
-
-      <header class="crop-dialog-header">
-        <div>
-          <div class="step-label">
-            <span>EDIT</span>
-            EDITOR FOTO
-          </div>
-
-          <h2 id="cropHeading">Sesuaikan area foto</h2>
-
-          <p id="cropTitle">
-            Geser sudut atau sisi bingkai untuk menentukan area crop.
-          </p>
-        </div>
-
-        <button
-          id="cropCancelButton"
-          class="crop-close"
-          type="button"
-          aria-label="Tutup editor"
-        >
-          ×
-        </button>
+          <span class="brand-name">Photo<span>toPDF</span></span>
+        </a>
+        <div class="topbar-note"><span class="privacy-dot"></span> Diproses privat di perangkat Anda</div>
       </header>
 
-      <div class="crop-instructions">
-        Tarik bingkai atau titik pegangan untuk memilih area foto.
-        Area di luar bingkai tidak akan masuk PDF.
-      </div>
+      <main id="top" class="page-shell">
+        <section class="hero">
+          <div class="eyebrow"><span class="eyebrow-line"></span> KONVERSI DOKUMEN GRATIS</div>
+          <h1>Konversi dokumen.<br /><span>Lebih mudah, satu tempat.</span></h1>
+          <p class="hero-copy">Ubah foto, Word, PDF, CSV, dan Excel langsung di browser. Proses utama berjalan di perangkat Anda tanpa akun dan tanpa API berbayar.</p>
+          <div class="hero-points">
+            <span><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg>Crop foto manual</span>
+            <span><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg>DOCX, PDF, CSV, Excel</span>
+            <span><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg>Pemrosesan lokal</span>
+          </div>
+        </section>
 
-      <div id="cropStageFrame" class="crop-stage-frame">
+        <nav class="tool-tabs" aria-label="Pilih alat konversi">
+          <button class="tool-tab is-active" type="button" data-tool="photo" aria-pressed="true">
+            <span class="tool-tab-icon">▧</span> Photo to PDF
+          </button>
+          <button class="tool-tab" type="button" data-tool="word" aria-pressed="false">
+            <span class="tool-tab-icon">W</span> Word to PDF
+          </button>
+          <button class="tool-tab" type="button" data-tool="pdf" aria-pressed="false">
+            <span class="tool-tab-icon">PDF</span> PDF to Word
+          </button>
+          <button class="tool-tab" type="button" data-tool="spreadsheet" aria-pressed="false">
+            <span class="tool-tab-icon">XLS</span> Spreadsheet
+          </button>
+        </nav>
 
-        <div id="cropStage" class="crop-stage">
+        <section id="photoPanel" class="tool-panel" data-tool-panel="photo">
+        <section class="workspace" aria-label="Alat konversi foto ke PDF">
+          <div class="workspace-main">
+            <div class="section-heading">
+              <div>
+                <div class="step-label"><span>01</span> TAMBAHKAN FOTO</div>
+                <h2>Masukkan gambar</h2>
+                <p>Pilih satu atau beberapa foto sekaligus.</p>
+              </div>
+              <span id="photoCount" class="count-pill">0 foto</span>
+            </div>
 
-          <canvas
-            id="cropCanvas"
-            aria-label="Foto yang sedang diedit"
-          ></canvas>
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan foto di sini">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="drop-title">Tarik foto ke sini</div>
+              <div class="drop-subtitle">atau pilih dari perangkat Anda</div>
+              <button id="browseButton" class="button button-primary" type="button">Pilih foto</button>
+              <div class="file-types">JPG · PNG · WEBP</div>
+            </div>
+            <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
 
-          <div id="cropSelection" class="crop-selection">
+            <div id="photoSection" class="photo-section" hidden>
+              <div class="photo-list-heading">
+                <div>
+                  <h3>Daftar foto</h3>
+                  <p>Seret untuk mengubah urutan halaman PDF.</p>
+                </div>
+                <div class="photo-actions">
+                  <button id="cameraButton" class="button button-secondary button-small" type="button" title="Ambil foto dari kamera">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 6.5h3l1.3-2h5.4l1.3 2h3A1.5 1.5 0 0 1 18.5 8v7A1.5 1.5 0 0 1 17 16.5H3A1.5 1.5 0 0 1 1.5 15V8A1.5 1.5 0 0 1 3 6.5Z"
+                        stroke="currentColor" stroke-width="1.5"/>
+                      <circle cx="10" cy="11" r="3" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    Kamera
+                  </button>
+                  <button id="addMoreButton" class="button button-secondary button-small" type="button">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    Tambah
+                  </button>
+                </div>
+              </div>
+              <div id="photoList" class="photo-list"></div>
+            </div>
 
-            <button class="crop-handle nw" type="button" data-handle="nw" aria-label="Ubah sudut kiri atas"></button>
-            <button class="crop-handle n" type="button" data-handle="n" aria-label="Ubah sisi atas"></button>
-            <button class="crop-handle ne" type="button" data-handle="ne" aria-label="Ubah sudut kanan atas"></button>
+            <div id="emptyHint" class="empty-hint">
+              <span class="hint-icon">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M10 2.5v15M2.5 10h15"
+                    stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span>Belum ada foto. Tambahkan foto untuk mulai membuat PDF.</span>
+            </div>
 
-            <button class="crop-handle e" type="button" data-handle="e" aria-label="Ubah sisi kanan"></button>
+            <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
+          </div>
 
-            <button class="crop-handle se" type="button" data-handle="se" aria-label="Ubah sudut kanan bawah"></button>
-            <button class="crop-handle s" type="button" data-handle="s" aria-label="Ubah sisi bawah"></button>
-            <button class="crop-handle sw" type="button" data-handle="sw" aria-label="Ubah sudut kiri bawah"></button>
+          <aside class="settings-panel">
+            <div class="step-label"><span>02</span> PENGATURAN PDF</div>
+            <h2>Atur dokumen</h2>
+            <p class="settings-intro">Pengaturan diterapkan ke setiap halaman PDF.</p>
 
-            <button class="crop-handle w" type="button" data-handle="w" aria-label="Ubah sisi kiri"></button>
+            <label class="field-label" for="paperSize">Ukuran kertas</label>
+            <select id="paperSize" class="select-control">
+              <option value="a4" selected>A4 — 210 × 297 mm</option>
+              <option value="a5">A5 — 148 × 210 mm</option>
+              <option value="letter">Letter — 216 × 279 mm</option>
+              <option value="legal">Legal — 216 × 356 mm</option>
+            </select>
 
+            <label class="field-label" for="orientation">Orientasi halaman</label>
+            <select id="orientation" class="select-control">
+              <option value="auto" selected>Otomatis mengikuti foto</option>
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+
+            <label class="field-label" for="margin">Margin halaman</label>
+            <select id="margin" class="select-control">
+              <option value="0">Tanpa margin</option>
+              <option value="5" selected>5 mm — Rekomendasi</option>
+              <option value="10">10 mm</option>
+              <option value="15">15 mm</option>
+              <option value="20">20 mm</option>
+            </select>
+
+            <div class="settings-divider"></div>
+            <div class="preview-heading">
+              <div>
+                <div class="step-label"><span>03</span> PRATINJAU</div>
+                <h3>Tampilan halaman</h3>
+              </div>
+              <span id="previewCount" class="preview-count">0 halaman</span>
+            </div>
+            <div id="previewGrid" class="preview-grid">
+              <div class="preview-empty">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M6 3.75h8l4 4v12.5H6a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z"
+                    stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M14 3.75v4h4" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <span>Pratinjau muncul di sini</span>
+              </div>
+            </div>
+
+            <div class="download-area">
+              <div class="download-info">
+                <span class="pdf-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6 3.75h8l4 4v12.5H6a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z"
+                      stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M14 3.75v4h4M7.5 14h9M7.5 17h6"
+                      stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <div><strong>Dokumen PDF</strong><small id="downloadSummary">Belum ada halaman</small></div>
+              </div>
+              <label class="field-label" for="fileName">Nama file</label>
+              <div class="filename-field">
+                <input id="fileName" type="text" value="hasil-konversi" maxlength="80" autocomplete="off" />
+                <span>.pdf</span>
+              </div>
+              <button id="downloadButton" class="button button-download" type="button" disabled>
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13.5v2A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-2"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Unduh PDF</span>
+              </button>
+              <div class="download-footnote">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path d="M8 1.7 13 3.5v3.8c0 3.1-2.1 5.6-5 7-2.9-1.4-5-3.9-5-7V3.5l5-1.8Z"
+                    stroke="currentColor" stroke-width="1.2"/>
+                  <path d="m5.7 7.8 1.5 1.5 3.2-3.2"
+                    stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Foto diproses lokal di browser, tidak dikirim ke server.
+              </div>
+            </div>
+          </aside>
+        </section>
+        </section>
+        <!-- /photoPanel -->
+
+        <section id="wordPanel" class="tool-panel" data-tool-panel="word" hidden>
+          <div class="document-workspace">
+            <div class="document-main-card">
+              <div class="section-heading">
+                <div>
+                  <div class="step-label"><span>01</span> WORD TO PDF</div>
+                  <h2>Konversi dokumen Word</h2>
+                  <p>Masukkan dokumen .docx untuk dirender dan dibuat menjadi PDF.</p>
+                </div>
+                <span id="wordFileBadge" class="count-pill">Belum ada file</span>
+              </div>
+
+              <div id="wordDropzone" class="dropzone document-dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan dokumen Word">
+                <div class="upload-icon word-upload-icon"><span>W</span></div>
+                <div class="drop-title">Tarik dokumen Word ke sini</div>
+                <div class="drop-subtitle">atau pilih file DOCX dari perangkat Anda</div>
+                <button id="wordBrowseButton" class="button button-primary" type="button">Pilih dokumen DOCX</button>
+                <div class="file-types">DOCX · MAKSIMAL 50 MB</div>
+              </div>
+              <input id="wordInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+
+              <div id="wordDetails" class="document-details" hidden>
+                <div class="document-file-row">
+                  <div class="document-file-icon word-file-icon">W</div>
+                  <div class="document-file-meta">
+                    <strong id="wordSourceFileName">document.docx</strong>
+                    <small id="wordFileSize">0 KB</small>
+                  </div>
+                  <button id="wordRemoveButton" class="button button-secondary button-small" type="button">Ganti file</button>
+                </div>
+                <div class="document-preview-heading">
+                  <strong>Pratinjau dokumen</strong>
+                  <span>Render DOCX di browser</span>
+                </div>
+                <div id="wordPreviewStyles"></div>
+                <div id="wordPreview" class="word-preview"></div>
+              </div>
+
+              <div id="wordStatus" class="status-message" role="status" aria-live="polite" hidden></div>
+            </div>
+
+            <aside class="settings-panel document-settings">
+              <div class="step-label"><span>02</span> PENGATURAN EKSPOR</div>
+              <h2>Word menjadi PDF</h2>
+              <p class="settings-intro">Tata letak dirender sebagai halaman PDF berbasis gambar agar tampilan dokumen lebih konsisten.</p>
+              <label class="field-label" for="wordFileName">Nama file hasil</label>
+              <div class="filename-field">
+                <input id="wordFileName" type="text" value="hasil-konversi-word" maxlength="80" autocomplete="off" />
+                <span>.pdf</span>
+              </div>
+              <div class="document-note">
+                <strong>Catatan kualitas</strong>
+                <p>Hasil PDF mempertahankan tampilan visual, gambar, tabel, dan format yang berhasil dirender. Teks pada PDF hasil ekspor berupa gambar, bukan teks yang dapat diseleksi.</p>
+              </div>
+              <button id="wordConvertButton" class="button button-download" type="button" disabled>
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13.5v2A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-2"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Konversi ke PDF</span>
+              </button>
+              <div id="wordProgress" class="progress-track" hidden><span></span></div>
+              <div class="download-footnote">Dokumen tetap berada di browser dan tidak dikirim ke server.</div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="pdfPanel" class="tool-panel" data-tool-panel="pdf" hidden>
+          <div class="document-workspace">
+            <div class="document-main-card">
+              <div class="section-heading">
+                <div>
+                  <div class="step-label"><span>01</span> PDF TO WORD</div>
+                  <h2>Konversi PDF menjadi Word</h2>
+                  <p>Ekstrak teks PDF dan susun ulang menjadi dokumen DOCX yang dapat diedit.</p>
+                </div>
+                <span id="pdfFileBadge" class="count-pill">Belum ada file</span>
+              </div>
+
+              <div id="pdfDropzone" class="dropzone document-dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan dokumen PDF">
+                <div class="upload-icon pdf-upload-icon"><span>PDF</span></div>
+                <div class="drop-title">Tarik dokumen PDF ke sini</div>
+                <div class="drop-subtitle">atau pilih file PDF dari perangkat Anda</div>
+                <button id="pdfBrowseButton" class="button button-primary" type="button">Pilih dokumen PDF</button>
+                <div class="file-types">PDF · MAKSIMAL 50 MB</div>
+              </div>
+              <input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden />
+
+              <div id="pdfDetails" class="document-details" hidden>
+                <div class="document-file-row">
+                  <div class="document-file-icon pdf-file-icon">PDF</div>
+                  <div class="document-file-meta">
+                    <strong id="pdfFileName">document.pdf</strong>
+                    <small id="pdfFileSize">0 KB</small>
+                  </div>
+                  <button id="pdfRemoveButton" class="button button-secondary button-small" type="button">Ganti file</button>
+                </div>
+
+                <div class="pdf-options">
+                  <label class="option-row">
+                    <input id="enableOcr" type="checkbox" checked />
+                    <span>
+                      <strong>OCR untuk halaman hasil scan</strong>
+                      <small>Mengenali teks pada halaman yang tidak memiliki teks digital. Bahasa Indonesia + Inggris.</small>
+                    </span>
+                  </label>
+                  <label class="option-row">
+                    <input id="includePageImages" type="checkbox" checked />
+                    <span>
+                      <strong>Sertakan gambar halaman asli di lampiran</strong>
+                      <small>Mempertahankan tampilan visual, termasuk gambar dan ilustrasi. Ukuran DOCX akan lebih besar.</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="pdfStatus" class="status-message" role="status" aria-live="polite" hidden></div>
+            </div>
+
+            <aside class="settings-panel document-settings">
+              <div class="step-label"><span>02</span> PENGATURAN EKSPOR</div>
+              <h2>PDF menjadi Word</h2>
+              <p class="settings-intro">Mode Smart menyusun teks, paragraf, penebalan, perataan, dan tabel sederhana berdasarkan posisi elemen PDF.</p>
+
+              <label class="field-label" for="pdfWordFileName">Nama file hasil</label>
+              <div class="filename-field">
+                <input id="pdfWordFileName" type="text" value="hasil-konversi-pdf" maxlength="80" autocomplete="off" />
+                <span>.docx</span>
+              </div>
+
+              <div class="document-note">
+                <strong>Catatan konversi</strong>
+                <p>PDF tidak menyimpan struktur Word secara lengkap. Teks hasil ekstraksi dapat diedit; gambar dan tata letak halaman asli disertakan sebagai lampiran visual bila opsi diaktifkan.</p>
+              </div>
+
+              <button id="pdfConvertButton" class="button button-download" type="button" disabled>
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13.5v2A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-2"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Konversi ke Word</span>
+              </button>
+              <div id="pdfProgress" class="progress-track" hidden><span></span></div>
+              <div id="pdfProgressText" class="progress-label" hidden>Menunggu proses…</div>
+              <div class="download-footnote">OCR berjalan di browser. Model bahasa diunduh dari CDN saat pertama kali digunakan.</div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="spreadsheetPanel" class="tool-panel" data-tool-panel="spreadsheet" hidden>
+          <div class="document-workspace spreadsheet-workspace">
+            <div class="document-main-card">
+              <div class="section-heading">
+                <div>
+                  <div class="step-label"><span>01</span> SPREADSHEET TOOLS</div>
+                  <h2>Konversi CSV dan Excel</h2>
+                  <p>Ubah CSV menjadi XLSX, ekspor Excel/CSV ke PDF, atau ekspor worksheet ke CSV.</p>
+                </div>
+                <span id="spreadsheetFileBadge" class="count-pill">Belum ada file</span>
+              </div>
+
+              <div id="spreadsheetDropzone" class="dropzone document-dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan file CSV atau Excel">
+                <div class="upload-icon spreadsheet-upload-icon"><span>XL</span></div>
+                <div class="drop-title">Tarik file CSV atau Excel ke sini</div>
+                <div class="drop-subtitle">atau pilih file dari perangkat Anda</div>
+                <button id="spreadsheetBrowseButton" class="button button-primary" type="button">Pilih file spreadsheet</button>
+                <div class="file-types">CSV · XLSX · XLS · MAKSIMAL 50 MB</div>
+              </div>
+              <input id="spreadsheetInput" type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+
+              <div id="spreadsheetDetails" class="document-details" hidden>
+                <div class="document-file-row">
+                  <div id="spreadsheetFileIcon" class="document-file-icon spreadsheet-file-icon">XLS</div>
+                  <div class="document-file-meta">
+                    <strong id="spreadsheetSourceFileName">data.xlsx</strong>
+                    <small id="spreadsheetFileSize">0 KB</small>
+                  </div>
+                  <button id="spreadsheetReplaceButton" class="button button-secondary button-small" type="button">Ganti file</button>
+                </div>
+
+                <div id="csvOptions" class="spreadsheet-options" hidden>
+                  <div class="spreadsheet-option-grid">
+                    <div>
+                      <label class="field-label" for="csvEncoding">Encoding CSV</label>
+                      <select id="csvEncoding" class="select-control">
+                        <option value="utf-8" selected>UTF-8</option>
+                        <option value="windows-1252">Windows-1252</option>
+                        <option value="shift_jis">Shift-JIS</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="csvDelimiter">Pemisah kolom</label>
+                      <select id="csvDelimiter" class="select-control">
+                        <option value="" selected>Deteksi otomatis</option>
+                        <option value=",">Koma (,)</option>
+                        <option value=";">Titik koma (;)</option>
+                        <option value="&#9;">Tab</option>
+                        <option value="|">Pipa (|)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <label class="option-row spreadsheet-option-check">
+                    <input id="preserveCsvText" type="checkbox" checked />
+                    <span>
+                      <strong>Pertahankan seluruh nilai CSV sebagai teks</strong>
+                      <small>Direkomendasikan untuk kode barang, NIK, kode wilayah, dan data yang memiliki angka nol di depan.</small>
+                    </span>
+                  </label>
+
+                  <button id="reparseCsvButton" class="button button-secondary button-small" type="button">Terapkan pengaturan CSV</button>
+                </div>
+
+                <div class="spreadsheet-preview-heading">
+                  <div>
+                    <strong>Pratinjau data</strong>
+                    <span id="spreadsheetPreviewInfo">Maksimal 50 baris ditampilkan.</span>
+                  </div>
+                  <span id="spreadsheetDetectedInfo" class="preview-count">-</span>
+                </div>
+
+                <div class="spreadsheet-toolbar">
+                  <div class="spreadsheet-sheet-control">
+                    <label class="field-label" for="spreadsheetSheetSelect">Worksheet</label>
+                    <select id="spreadsheetSheetSelect" class="select-control"></select>
+                  </div>
+                  <label class="option-row compact-option">
+                    <input id="spreadsheetHasHeader" type="checkbox" checked />
+                    <span><strong>Baris pertama adalah header</strong></span>
+                  </label>
+                </div>
+
+                <div class="column-filter-panel">
+                  <div class="column-filter-heading">
+                    <strong>Pilih kolom yang ditampilkan / diekspor</strong>
+                    <div>
+                      <button id="selectAllColumnsButton" type="button" class="text-button">Pilih semua</button>
+                      <button id="clearAllColumnsButton" type="button" class="text-button">Kosongkan</button>
+                    </div>
+                  </div>
+                  <div id="spreadsheetColumnOptions" class="column-options"></div>
+                </div>
+
+                <div id="spreadsheetTableWrap" class="spreadsheet-table-wrap">
+                  <div id="spreadsheetTable" class="spreadsheet-table-scroll"></div>
+                </div>
+                <div id="spreadsheetPreviewNotice" class="spreadsheet-preview-notice"></div>
+              </div>
+
+              <div id="spreadsheetStatus" class="status-message" role="status" aria-live="polite" hidden></div>
+              <div id="spreadsheetProgress" class="progress-track" hidden><span></span></div>
+              <div id="spreadsheetProgressText" class="progress-label" hidden>Menunggu proses…</div>
+            </div>
+
+            <aside class="settings-panel document-settings spreadsheet-settings">
+              <div class="step-label"><span>02</span> PENGATURAN EKSPOR</div>
+              <h2>Atur hasil konversi</h2>
+              <p class="settings-intro">Pilih worksheet, kolom, ukuran halaman, dan format keluaran.</p>
+
+              <label class="option-row spreadsheet-all-sheets">
+                <input id="spreadsheetAllSheets" type="checkbox" checked />
+                <span>
+                  <strong>Ekspor semua worksheet ke PDF</strong>
+                  <small>Jika dinonaktifkan, hanya worksheet terpilih yang diekspor.</small>
+                </span>
+              </label>
+
+              <label class="field-label" for="spreadsheetPaperSize">Ukuran kertas PDF</label>
+              <select id="spreadsheetPaperSize" class="select-control">
+                <option value="a4" selected>A4</option>
+                <option value="a3">A3</option>
+                <option value="a5">A5</option>
+                <option value="letter">Letter</option>
+                <option value="legal">Legal</option>
+              </select>
+
+              <label class="field-label" for="spreadsheetOrientation">Orientasi PDF</label>
+              <select id="spreadsheetOrientation" class="select-control">
+                <option value="auto" selected>Otomatis berdasarkan jumlah kolom</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+
+              <label class="field-label" for="spreadsheetMargin">Margin PDF</label>
+              <select id="spreadsheetMargin" class="select-control">
+                <option value="5" selected>5 mm</option>
+                <option value="8">8 mm</option>
+                <option value="10">10 mm</option>
+                <option value="15">15 mm</option>
+              </select>
+
+              <label class="field-label" for="spreadsheetFontSize">Ukuran teks PDF</label>
+              <select id="spreadsheetFontSize" class="select-control">
+                <option value="6">6 pt — Padat</option>
+                <option value="7" selected>7 pt — Rekomendasi</option>
+                <option value="8">8 pt</option>
+                <option value="9">9 pt</option>
+                <option value="10">10 pt</option>
+              </select>
+
+              <label class="option-row spreadsheet-option-check">
+                <input id="spreadsheetRepeatHeader" type="checkbox" checked />
+                <span><strong>Ulangi header pada setiap halaman</strong></span>
+              </label>
+
+              <label class="field-label" for="spreadsheetFileName">Nama file hasil</label>
+              <div class="filename-field">
+                <input id="spreadsheetFileName" type="text" value="hasil-spreadsheet" maxlength="80" autocomplete="off" />
+                <span id="spreadsheetFileExtension">.pdf</span>
+              </div>
+
+              <div class="spreadsheet-export-actions">
+                <button id="spreadsheetXlsxButton" class="button button-download" type="button" disabled><span>Download XLSX</span></button>
+                <button id="spreadsheetCsvButton" class="button button-secondary export-secondary" type="button" disabled><span>Export CSV</span></button>
+                <button id="spreadsheetPdfButton" class="button button-secondary export-secondary" type="button" disabled><span>Export PDF</span></button>
+              </div>
+
+              <div class="document-note">
+                <strong>Catatan data</strong>
+                <p>CSV diimpor sebagai teks secara default agar kode dengan angka nol di depan tidak berubah. Excel to PDF menggunakan tabel multi-halaman. Grafik, PivotTable, macro, dan format kompleks tidak dijamin dipertahankan.</p>
+              </div>
+
+              <div class="download-footnote">File dibaca dan diproses di browser. Tidak diunggah ke server.</div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="photoHowItWorks" class="how-it-works">
+          <div class="how-heading"><span class="eyebrow-line"></span> SEDERHANA DAN PRIVAT</div>
+          <div class="how-grid">
+            <article>
+              <span class="how-number">01</span>
+              <h3>Masukkan foto</h3>
+              <p>Pilih beberapa foto atau ambil gambar langsung dari kamera ponsel.</p>
+            </article>
+            <article>
+              <span class="how-number">02</span>
+              <h3>Atur halaman</h3>
+              <p>Sesuaikan area foto dengan crop manual, susun urutan, lalu pilih ukuran kertas dan margin.</p>
+            </article>
+            <article>
+              <span class="how-number">03</span>
+              <h3>Unduh PDF</h3>
+              <p>Setiap foto menjadi satu halaman dan dapat langsung diunduh.</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>Document Converter v1.3.0</span>
+          <span>Gratis · Tanpa akun · Pemrosesan lokal</span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- MANUAL PHOTO CROP EDITOR -->
+    <dialog id="cropDialog" class="crop-dialog" aria-labelledby="cropHeading">
+      <div class="crop-dialog-shell">
+        <header class="crop-dialog-header">
+          <div>
+            <div class="step-label"><span>EDIT</span> EDITOR FOTO</div>
+            <h2 id="cropHeading">Sesuaikan area foto</h2>
+            <p id="cropTitle">Geser sudut atau sisi bingkai untuk menentukan area crop.</p>
+          </div>
+          <button id="cropCancelButton" class="crop-close" type="button" aria-label="Tutup editor">×</button>
+        </header>
+
+        <div class="crop-instructions">
+          Tarik bingkai atau titik pegangan untuk memilih bagian foto. Area di luar bingkai tidak akan masuk PDF.
+        </div>
+
+        <div id="cropStageFrame" class="crop-stage-frame">
+          <div id="cropStage" class="crop-stage">
+            <canvas id="cropCanvas" aria-label="Foto yang sedang diedit"></canvas>
+            <div id="cropSelection" class="crop-selection">
+              <button class="crop-handle nw" type="button" data-handle="nw" aria-label="Ubah sudut kiri atas"></button>
+              <button class="crop-handle n" type="button" data-handle="n" aria-label="Ubah sisi atas"></button>
+              <button class="crop-handle ne" type="button" data-handle="ne" aria-label="Ubah sudut kanan atas"></button>
+              <button class="crop-handle e" type="button" data-handle="e" aria-label="Ubah sisi kanan"></button>
+              <button class="crop-handle se" type="button" data-handle="se" aria-label="Ubah sudut kanan bawah"></button>
+              <button class="crop-handle s" type="button" data-handle="s" aria-label="Ubah sisi bawah"></button>
+              <button class="crop-handle sw" type="button" data-handle="sw" aria-label="Ubah sudut kiri bawah"></button>
+              <button class="crop-handle w" type="button" data-handle="w" aria-label="Ubah sisi kiri"></button>
+            </div>
           </div>
         </div>
+
+        <footer class="crop-dialog-footer">
+          <button id="cropResetButton" class="button button-secondary" type="button">Reset area</button>
+          <div class="crop-footer-actions">
+            <button id="cropCancelFooter" class="button button-secondary" type="button">Batal</button>
+            <button id="cropApplyButton" class="button button-primary" type="button">Terapkan crop</button>
+          </div>
+        </footer>
       </div>
+    </dialog>
 
-      <footer class="crop-dialog-footer">
-
-        <button
-          id="cropResetButton"
-          class="button button-secondary"
-          type="button"
-        >
-          Reset area
-        </button>
-
-        <div class="crop-footer-actions">
-
-          <button
-            id="cropCancelFooter"
-            class="button button-secondary"
-            type="button"
-          >
-            Batal
-          </button>
-
-          <button
-            id="cropApplyButton"
-            class="button button-primary"
-            type="button"
-          >
-            Terapkan crop
-          </button>
-
-        </div>
-      </footer>
-
-    </div>
-  </dialog>
-
-  <script type="module" src="/src/main.js"></script>
-</body>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

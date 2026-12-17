@@ -1,3 +1,4 @@
+
 import {
   getDocument,
   GlobalWorkerOptions,
@@ -57,8 +58,15 @@ const el = {
 let selectedFile = null;
 let busy = false;
 
+
+/* =========================================
+   UTILITIES
+========================================= */
+
 function formatBytes(bytes) {
-  if (!bytes) return '0 B';
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return '0 B';
+  }
 
   const units = ['B', 'KB', 'MB', 'GB'];
 
@@ -71,13 +79,15 @@ function formatBytes(bytes) {
 }
 
 function safeFilename(value) {
-  return String(value || '')
+  const cleaned = String(value || '')
     .trim()
     .replace(/\.docx$/i, '')
     .replace(/[\\/:*?"<>|]/g, '-')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
-    .slice(0, 80) || 'hasil-konversi-pdf';
+    .slice(0, 80);
+
+  return cleaned || 'hasil-konversi-pdf';
 }
 
 function showStatus(message, type = 'info') {
@@ -92,10 +102,7 @@ function clearStatus() {
 }
 
 function setProgress(value, message = '') {
-  const percent = Math.max(
-    0,
-    Math.min(100, value)
-  );
+  const percent = Math.max(0, Math.min(100, value));
 
   el.progress.hidden = false;
 
@@ -103,6 +110,7 @@ function setProgress(value, message = '') {
     `${percent}%`;
 
   el.progressText.hidden = false;
+
   el.progressText.textContent =
     message || `${Math.round(percent)}%`;
 }
@@ -110,11 +118,13 @@ function setProgress(value, message = '') {
 function clearProgress() {
   el.progress.hidden = true;
   el.progressText.hidden = true;
+
   el.progress.querySelector('span').style.width = '0%';
 }
 
+
 /* =========================================
-   SELECT AND REMOVE PDF
+   FILE MANAGEMENT
 ========================================= */
 
 function setFile(file) {
@@ -144,6 +154,7 @@ function selectPdf(file) {
       'Format tidak didukung. Pilih file PDF.',
       'error'
     );
+
     return;
   }
 
@@ -152,6 +163,7 @@ function selectPdf(file) {
       'Ukuran PDF melebihi batas 50 MB.',
       'error'
     );
+
     return;
   }
 
@@ -164,6 +176,7 @@ function removePdf() {
 
   el.details.hidden = true;
   el.dropzone.hidden = false;
+
   el.badge.textContent = 'Belum ada file';
 
   el.convert.disabled = true;
@@ -171,10 +184,6 @@ function removePdf() {
   clearProgress();
   clearStatus();
 }
-
-/* =========================================
-   DOWNLOAD DOCX
-========================================= */
 
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -194,8 +203,9 @@ function downloadBlob(blob, filename) {
   }, 30000);
 }
 
+
 /* =========================================
-   BUILD FORMATTED TEXT RUNS
+   PDF TEXT EXTRACTION
 ========================================= */
 
 function buildTextRuns(items) {
@@ -245,8 +255,9 @@ function buildTextRuns(items) {
     : [new TextRun({ text: '' })];
 }
 
+
 /* =========================================
-   COLLECT PDF TEXT LINES
+   GROUP PDF TEXT INTO LINES
 ========================================= */
 
 function collectPdfLines(textItems) {
@@ -261,9 +272,9 @@ function collectPdfLines(textItems) {
         5,
         Math.min(
           60,
-          Math.hypot(transform[0], transform[1])
-            || item.height
-            || 10
+          Math.hypot(transform[0], transform[1]) ||
+            item.height ||
+            10
         )
       );
 
@@ -294,8 +305,7 @@ function collectPdfLines(textItems) {
       index -= 1
     ) {
       if (
-        Math.abs(lines[index].y - item.y)
-        <= tolerance
+        Math.abs(lines[index].y - item.y) <= tolerance
       ) {
         line = lines[index];
         break;
@@ -341,12 +351,14 @@ function collectPdfLines(textItems) {
   return lines.sort((a, b) => b.y - a.y);
 }
 
+
 /* =========================================
-   SPLIT TEXT INTO TABLE CELLS
+   DETECT TABLE STRUCTURE
 ========================================= */
 
 function splitLineIntoCells(line) {
   const cells = [];
+
   let current = [];
 
   for (const item of line.items) {
@@ -368,7 +380,6 @@ function splitLineIntoCells(line) {
     if (gap > threshold) {
       cells.push(current);
       current = [item];
-
     } else {
       current.push(item);
     }
@@ -381,8 +392,9 @@ function splitLineIntoCells(line) {
   return cells;
 }
 
+
 /* =========================================
-   DETECT TEXT ALIGNMENT
+   DETECT ALIGNMENT
 ========================================= */
 
 function inferAlignment(line, pageWidth) {
@@ -402,6 +414,7 @@ function inferAlignment(line, pageWidth) {
 
   return AlignmentType.LEFT;
 }
+
 
 /* =========================================
    CREATE WORD PARAGRAPH
@@ -430,8 +443,9 @@ function createParagraphFromLine(line, pageWidth) {
   });
 }
 
+
 /* =========================================
-   DETECT TABLE ROWS
+   TABLE DETECTION
 ========================================= */
 
 function tableRowsAt(lines, startIndex) {
@@ -464,9 +478,11 @@ function tableRowsAt(lines, startIndex) {
   ) {
     const cells = splitLineIntoCells(lines[index]);
 
-    if (cells.length < 2 || cells.length > 8) break;
-
-    if (Math.abs(cells.length - firstCells.length) > 0) {
+    if (
+      cells.length < 2 ||
+      cells.length > 8 ||
+      cells.length !== firstCells.length
+    ) {
       break;
     }
 
@@ -488,6 +504,8 @@ function tableRowsAt(lines, startIndex) {
     ? selected
     : null;
 }
+
+
 /* =========================================
    CREATE WORD TABLE
 ========================================= */
@@ -555,8 +573,9 @@ function createTable(rows) {
   });
 }
 
+
 /* =========================================
-   BUILD PAGE BLOCKS
+   BUILD PAGE CONTENT
 ========================================= */
 
 function buildPageBlocks(lines, pageWidth) {
@@ -567,9 +586,7 @@ function buildPageBlocks(lines, pageWidth) {
 
     if (table) {
       output.push(createTable(table));
-
       index += table.length;
-
       continue;
     }
 
@@ -583,8 +600,9 @@ function buildPageBlocks(lines, pageWidth) {
   return output;
 }
 
+
 /* =========================================
-   BUILD OCR LINES
+   OCR TEXT CONVERSION
 ========================================= */
 
 function buildOcrLines(text) {
@@ -611,14 +629,13 @@ function buildOcrLines(text) {
     }));
 }
 
+
 /* =========================================
-   RENDER PDF PAGE TO CANVAS
+   RENDER PDF PAGE
 ========================================= */
 
 async function renderPdfPage(page, scale = 1.5) {
-  const viewport = page.getViewport({
-    scale,
-  });
+  const viewport = page.getViewport({ scale });
 
   const canvas = document.createElement('canvas');
 
@@ -644,14 +661,15 @@ async function renderPdfPage(page, scale = 1.5) {
     canvas.height
   );
 
+  // PDF.js 6 mendukung parameter canvas langsung.
   await page.render({
     canvas,
-    canvasContext: context,
     viewport,
   }).promise;
 
   return canvas;
 }
+
 
 /* =========================================
    CANVAS TO PNG
@@ -675,8 +693,9 @@ async function canvasToPngBytes(canvas) {
   );
 }
 
+
 /* =========================================
-   ADD PAGE TEXT TO DOCX
+   ADD PAGE TEXT
 ========================================= */
 
 function addPageText(
@@ -718,6 +737,7 @@ function addPageText(
   );
 }
 
+
 /* =========================================
    PROCESS PDF
 ========================================= */
@@ -730,49 +750,54 @@ async function processPdf(file) {
     await file.arrayBuffer()
   );
 
+  // Loading task harus disimpan agar bisa dihancurkan
+  // dengan benar menggunakan API PDF.js 6.
   const loadingTask = getDocument({
     data,
     isEvalSupported: false,
   });
 
-  const pdf = await loadingTask.promise;
-
-  const pageCount = pdf.numPages;
-
-  if (pageCount > MAX_PAGES) {
-    await pdf.destroy();
-
-    throw new Error(
-      `Dokumen memiliki ${pdf.numPages} halaman. Batas versi ini ${MAX_PAGES} halaman untuk menjaga penggunaan memori browser.`
-    );
-  }
-
-  const documentChildren = [
-    new Paragraph({
-      text: 'Hasil Konversi PDF ke Word',
-      heading: HeadingLevel.HEADING_1,
-      spacing: { after: 100 },
-    }),
-
-    new Paragraph({
-      children: [
-        new TextRun({
-          text: `Sumber: ${file.name}`,
-          italics: true,
-          color: '666666',
-        }),
-      ],
-      spacing: { after: 200 },
-    }),
-  ];
-
-  const visualSnapshots = [];
-
+  let pdf = null;
   let ocrWorker = null;
+
+  let pageCount = 0;
   let recognizedPages = 0;
   let pagesWithText = 0;
 
+  const visualSnapshots = [];
+
+  let documentChildren = [];
+
   try {
+    pdf = await loadingTask.promise;
+
+    pageCount = pdf.numPages;
+
+    if (pageCount > MAX_PAGES) {
+      throw new Error(
+        `Dokumen memiliki ${pageCount} halaman. Batas versi ini ${MAX_PAGES} halaman untuk menjaga penggunaan memori browser.`
+      );
+    }
+
+    documentChildren = [
+      new Paragraph({
+        text: 'Hasil Konversi PDF ke Word',
+        heading: HeadingLevel.HEADING_1,
+        spacing: { after: 100 },
+      }),
+
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: `Sumber: ${file.name}`,
+            italics: true,
+            color: '666666',
+          }),
+        ],
+        spacing: { after: 200 },
+      }),
+    ];
+
     for (
       let pageNumber = 1;
       pageNumber <= pageCount;
@@ -780,144 +805,194 @@ async function processPdf(file) {
     ) {
       const page = await pdf.getPage(pageNumber);
 
-      const viewport = page.getViewport({
-        scale: 1,
-      });
-
-      const textContent = await page.getTextContent();
-
-      let lines = collectPdfLines(
-        textContent.items || []
-      );
-
-      const extractedCharacters = lines.reduce(
-        (sum, line) => sum + line.text.length,
-        0
-      );
-
-      let ocrUsed = false;
-
-      const needsOcr =
-        enableOcr && extractedCharacters < 35;
-
-      const shouldRenderImage =
-        includePageImages || needsOcr;
-
       let pageCanvas = null;
 
-      if (shouldRenderImage) {
-        pageCanvas = await renderPdfPage(
-          page,
-          needsOcr ? 1.9 : 1.25
-        );
-      }
-
-      // OCR hanya dijalankan jika halaman tidak memiliki cukup teks.
-      if (needsOcr && pageCanvas) {
-        if (!ocrWorker) {
-          setProgress(
-            ((pageNumber - 1) / pageCount) * 80,
-            'Memuat mesin OCR dan model bahasa Indonesia + Inggris…'
-          );
-
-          ocrWorker = await createWorker(
-            'ind+eng',
-            1,
-            {
-              langPath: TESSDATA_URL,
-
-              logger: (message) => {
-                if (
-                  message.status === 'recognizing text' &&
-                  Number.isFinite(message.progress)
-                ) {
-                  const base =
-                    ((pageNumber - 1) / pageCount) * 80;
-
-                  const span = 80 / pageCount;
-
-                  setProgress(
-                    base + (message.progress * span),
-                    `OCR halaman ${pageNumber}/${pdf.numPages}…`
-                  );
-                }
-              },
-            }
-          );
-        }
-
-        const recognition = await ocrWorker.recognize(
-          pageCanvas
-        );
-
-        const ocrText =
-          recognition?.data?.text || '';
-
-        if (ocrText.trim().length > 5) {
-          lines = buildOcrLines(ocrText);
-          ocrUsed = true;
-          recognizedPages += 1;
-        }
-      }
-
-      if (lines.length) {
-        pagesWithText += 1;
-      }
-
-      if (pageNumber > 1) {
-        documentChildren.push(
-          new Paragraph({
-            children: [new PageBreak()],
-          })
-        );
-      }
-
-      addPageText(
-        documentChildren,
-        pageNumber,
-        lines,
-        viewport.width,
-        ocrUsed,
-      );
-
-      // Simpan halaman visual jika opsi diaktifkan.
-      if (includePageImages && pageCanvas) {
-        const imageBytes = await canvasToPngBytes(
-          pageCanvas
-        );
-
-        visualSnapshots.push({
-          pageNumber,
-          data: imageBytes,
-          width: pageCanvas.width,
-          height: pageCanvas.height,
+      try {
+        const viewport = page.getViewport({
+          scale: 1,
         });
+
+        const textContent = await page.getTextContent();
+
+        let lines = collectPdfLines(
+          textContent.items || []
+        );
+
+        const extractedCharacters = lines.reduce(
+          (sum, line) => sum + line.text.length,
+          0
+        );
+
+        let ocrUsed = false;
+
+        const needsOcr =
+          enableOcr && extractedCharacters < 35;
+
+        const shouldRenderImage =
+          includePageImages || needsOcr;
+
+        if (shouldRenderImage) {
+          pageCanvas = await renderPdfPage(
+            page,
+            needsOcr ? 1.9 : 1.15
+          );
+        }
+
+        /* =====================================
+           OCR
+        ===================================== */
+
+        if (needsOcr && pageCanvas) {
+          if (!ocrWorker) {
+            setProgress(
+              ((pageNumber - 1) / pageCount) * 80,
+              'Memuat mesin OCR dan model bahasa Indonesia + Inggris…'
+            );
+
+            // Tesseract.js menerima beberapa bahasa
+            // melalui array, misalnya ['ind', 'eng'].
+            ocrWorker = await createWorker(
+              ['ind', 'eng'],
+              1,
+              {
+                langPath: TESSDATA_URL,
+
+                logger: (message) => {
+                  if (
+                    message.status === 'recognizing text' &&
+                    Number.isFinite(message.progress)
+                  ) {
+                    const base =
+                      ((pageNumber - 1) / pageCount) * 80;
+
+                    const span = 80 / pageCount;
+
+                    setProgress(
+                      base + (message.progress * span),
+                      `OCR halaman ${pageNumber}/${pageCount}…`
+                    );
+
+                  } else if (message.status) {
+                    el.progressText.textContent =
+                      `OCR: ${message.status}`;
+                  }
+                },
+              }
+            );
+          }
+
+          const recognition = await ocrWorker.recognize(
+            pageCanvas
+          );
+
+          const ocrText =
+            recognition?.data?.text || '';
+
+          if (ocrText.trim().length > 5) {
+            lines = buildOcrLines(ocrText);
+
+            ocrUsed = true;
+            recognizedPages += 1;
+          }
+        }
+
+        if (lines.length) {
+          pagesWithText += 1;
+        }
+
+        /* =====================================
+           WORD PAGE CONTENT
+        ===================================== */
+
+        if (pageNumber > 1) {
+          documentChildren.push(
+            new Paragraph({
+              children: [new PageBreak()],
+            })
+          );
+        }
+
+        addPageText(
+          documentChildren,
+          pageNumber,
+          lines,
+          viewport.width,
+          ocrUsed
+        );
+
+        /* =====================================
+           SAVE ORIGINAL PAGE IMAGE
+        ===================================== */
+
+        if (includePageImages && pageCanvas) {
+          const imageBytes = await canvasToPngBytes(
+            pageCanvas
+          );
+
+          visualSnapshots.push({
+            pageNumber,
+            data: imageBytes,
+            width: pageCanvas.width,
+            height: pageCanvas.height,
+          });
+        }
+
+        setProgress(
+          (pageNumber / pageCount) * 88,
+          `Membaca halaman ${pageNumber}/${pageCount}…`
+        );
+
+        await new Promise(
+          (resolve) => requestAnimationFrame(resolve)
+        );
+
+      } finally {
+        // Bersihkan canvas setelah halaman diproses.
+        if (pageCanvas) {
+          pageCanvas.width = 1;
+          pageCanvas.height = 1;
+        }
+
+        page.cleanup();
       }
-
-      if (pageCanvas) {
-        pageCanvas.width = 1;
-        pageCanvas.height = 1;
-      }
-
-      page.cleanup();
-
-      setProgress(
-        (pageNumber / pageCount) * 88,
-        `Membaca halaman ${pageNumber}/${pdf.numPages}…`
-      );
-
-      await new Promise(
-        (resolve) => requestAnimationFrame(resolve)
-      );
     }
 
   } finally {
+    /* =====================================
+       CLEANUP OCR
+    ===================================== */
+
     if (ocrWorker) {
-      await ocrWorker.terminate();
+      try {
+        await ocrWorker.terminate();
+      } catch (error) {
+        console.warn(
+          'OCR worker cleanup warning:',
+          error
+        );
+      }
     }
 
-    await pdf.destroy();
+    /* =====================================
+       CLEANUP PDF.JS 6
+    ===================================== */
+
+    // PENTING:
+    // Gunakan loadingTask.destroy().
+    // Jangan gunakan pdf.destroy().
+    try {
+      if (!loadingTask.destroyed) {
+        await loadingTask.destroy();
+      }
+    } catch (error) {
+      console.warn(
+        'PDF.js loading task cleanup warning:',
+        error
+      );
+    }
   }
+
+
   /* =========================================
      VISUAL APPENDIX
   ========================================= */
@@ -964,16 +1039,22 @@ async function processPdf(file) {
         );
       }
 
-      const maxWidth = 600;
-      const ratio = snapshot.height / snapshot.width;
-
-      const imageWidth = Math.min(
-        maxWidth,
-        snapshot.width
+      // Batasi ukuran gambar agar tidak melewati
+      // area halaman DOCX.
+      const scale = Math.min(
+        1,
+        600 / snapshot.width,
+        760 / snapshot.height
       );
 
-      const imageHeight = Math.round(
-        imageWidth * ratio
+      const imageWidth = Math.max(
+        1,
+        Math.round(snapshot.width * scale)
+      );
+
+      const imageHeight = Math.max(
+        1,
+        Math.round(snapshot.height * scale)
       );
 
       documentChildren.push(new Paragraph({
@@ -1004,14 +1085,18 @@ async function processPdf(file) {
     }
   }
 
+
   /* =========================================
      CREATE DOCX
   ========================================= */
 
   const doc = new Document({
     creator: 'Document Converter — Photo to PDF',
+
     title: `Konversi ${file.name}`,
-    description: 'Dokumen DOCX hasil ekstraksi PDF di browser.',
+
+    description:
+      'Dokumen DOCX hasil ekstraksi PDF di browser.',
 
     sections: [
       {
@@ -1040,7 +1125,7 @@ async function processPdf(file) {
 
   return {
     blob,
-    pages: pdf.numPages,
+    pages: pageCount,
     recognizedPages,
     pagesWithText,
 
@@ -1048,6 +1133,7 @@ async function processPdf(file) {
       includePageImages && visualSnapshots.length > 0,
   };
 }
+
 
 /* =========================================
    CONVERT PDF TO WORD
@@ -1076,9 +1162,15 @@ async function convertPdfToWord() {
     const filename =
       `${safeFilename(el.outputName.value)}.docx`;
 
-    downloadBlob(result.blob, filename);
+    downloadBlob(
+      result.blob,
+      filename
+    );
 
-    setProgress(100, 'Konversi selesai.');
+    setProgress(
+      100,
+      'Konversi selesai.'
+    );
 
     const notes = [
       `${result.pages} halaman diproses`,
@@ -1096,7 +1188,10 @@ async function convertPdfToWord() {
     );
 
   } catch (error) {
-    console.error('PDF to Word error:', error);
+    console.error(
+      'PDF to Word error:',
+      error
+    );
 
     showStatus(
       `Konversi PDF ke Word gagal: ${error.message}`,
@@ -1112,6 +1207,7 @@ async function convertPdfToWord() {
       'Konversi ke Word';
   }
 }
+
 
 /* =========================================
    DROPZONE
@@ -1154,6 +1250,7 @@ function bindDropzone() {
     selectPdf(event.dataTransfer.files[0]);
   });
 }
+
 
 /* =========================================
    INITIALIZE

@@ -26,14 +26,8 @@ let busy = false;
 
 function formatBytes(bytes) {
   if (!bytes) return '0 B';
-
   const units = ['B', 'KB', 'MB', 'GB'];
-
-  const index = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-    3
-  );
-
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 3);
   return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`;
 }
 
@@ -60,7 +54,6 @@ function clearStatus() {
 
 function setProgress(value) {
   const clamped = Math.max(0, Math.min(100, value));
-
   el.progress.hidden = false;
   el.progress.querySelector('span').style.width = `${clamped}%`;
 }
@@ -70,17 +63,11 @@ function resetPreview() {
   el.previewStyles.innerHTML = '';
 }
 
-/* =========================================
-   SELECT DOCX
-========================================= */
-
 async function selectDocx(file) {
   if (!file) return;
-
   clearStatus();
 
-  const isDocx =
-    file.name.toLowerCase().endsWith('.docx')
+  const isDocx = file.name.toLowerCase().endsWith('.docx')
     || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
   if (!isDocx) {
@@ -94,14 +81,12 @@ async function selectDocx(file) {
   }
 
   selectedFile = file;
-
   el.badge.textContent = '1 dokumen';
   el.fileName.textContent = file.name;
   el.fileSize.textContent = formatBytes(file.size);
   el.details.hidden = false;
   el.dropzone.hidden = true;
   el.convert.disabled = true;
-
   resetPreview();
 
   try {
@@ -129,102 +114,62 @@ async function selectDocx(file) {
     );
 
     el.convert.disabled = false;
-
-    showStatus(
-      'Dokumen berhasil dibaca. Periksa pratinjau sebelum mengonversi.',
-      'success'
-    );
-
+    showStatus('Dokumen berhasil dibaca. Periksa pratinjau sebelum mengonversi.', 'success');
   } catch (error) {
     console.error('DOCX preview error:', error);
-
     selectedFile = null;
     el.convert.disabled = true;
-
-    showStatus(
-      `Dokumen DOCX tidak dapat dibaca: ${error.message}`,
-      'error'
-    );
+    showStatus(`Dokumen DOCX tidak dapat dibaca: ${error.message}`, 'error');
   }
 
   el.input.value = '';
 }
 
-/* =========================================
-   REMOVE DOCX
-========================================= */
-
 function removeDocx() {
   selectedFile = null;
   busy = false;
-
   el.details.hidden = true;
   el.dropzone.hidden = false;
   el.badge.textContent = 'Belum ada file';
   el.convert.disabled = true;
   el.progress.hidden = true;
-
   resetPreview();
   clearStatus();
 }
 
-/* =========================================
-   DOCX PAGE DETECTION
-========================================= */
-
 function getDocxPages() {
-  const pages = [
-    ...el.preview.querySelectorAll('section.docx')
-  ];
-
+  const pages = [...el.preview.querySelectorAll('section.docx')];
   if (pages.length) return pages;
 
   const wrapper = el.preview.querySelector('.docx-wrapper');
+  if (wrapper) return [...wrapper.children].filter((node) => node.nodeType === Node.ELEMENT_NODE);
 
-  if (wrapper) {
-    return [...wrapper.children].filter(
-      (node) => node.nodeType === Node.ELEMENT_NODE
-    );
-  }
-
-  return el.preview.firstElementChild
-    ? [el.preview.firstElementChild]
-    : [el.preview];
+  return el.preview.firstElementChild ? [el.preview.firstElementChild] : [el.preview];
 }
-
-/* =========================================
-   CONVERT WORD TO PDF
-========================================= */
 
 async function convertWordToPdf() {
   if (!selectedFile || busy) return;
-
   busy = true;
-
   el.convert.disabled = true;
   el.convert.querySelector('span').textContent = 'Memproses…';
-
   clearStatus();
   setProgress(2);
 
   try {
     const pages = getDocxPages();
-
-    if (!pages.length) {
-      throw new Error('Halaman hasil render DOCX tidak ditemukan.');
-    }
+    if (!pages.length) throw new Error('Halaman hasil render DOCX tidak ditemukan.');
 
     let pdf = null;
 
     for (let index = 0; index < pages.length; index += 1) {
       const pageElement = pages[index];
-
       const rect = pageElement.getBoundingClientRect();
 
       if (!rect.width || !rect.height) {
         throw new Error(`Dimensi halaman ${index + 1} tidak valid.`);
       }
 
+      // Render DOM per halaman pada resolusi tinggi.
       const canvas = await html2canvas(pageElement, {
         scale: 2,
         backgroundColor: '#ffffff',
@@ -233,18 +178,13 @@ async function convertWordToPdf() {
         logging: false,
         width: Math.ceil(rect.width),
         height: Math.ceil(rect.height),
-        windowWidth: Math.max(
-          document.documentElement.clientWidth,
-          Math.ceil(rect.width)
-        ),
+        windowWidth: Math.max(document.documentElement.clientWidth, Math.ceil(rect.width)),
       });
 
-      // Konversi CSS pixel ke milimeter.
+      // CSS pixel ke mm: 96 CSS px = 1 inch.
       const pageWidthMm = rect.width * 25.4 / 96;
       const pageHeightMm = rect.height * 25.4 / 96;
-
-      const orientation =
-        pageWidthMm > pageHeightMm ? 'landscape' : 'portrait';
+      const orientation = pageWidthMm > pageHeightMm ? 'landscape' : 'portrait';
 
       if (!pdf) {
         pdf = new jsPDF({
@@ -253,89 +193,43 @@ async function convertWordToPdf() {
           orientation,
           compress: true,
         });
-
       } else {
-        pdf.addPage(
-          [pageWidthMm, pageHeightMm],
-          orientation
-        );
+        pdf.addPage([pageWidthMm, pageHeightMm], orientation);
       }
 
+      // DOCX dirender sebagai gambar halaman untuk menjaga tampilan visual.
       const imageData = canvas.toDataURL('image/png');
-
-      pdf.addImage(
-        imageData,
-        'PNG',
-        0,
-        0,
-        pageWidthMm,
-        pageHeightMm,
-        `docx-page-${index}`,
-        'FAST'
-      );
+      pdf.addImage(imageData, 'PNG', 0, 0, pageWidthMm, pageHeightMm, `docx-page-${index}`, 'FAST');
 
       canvas.width = 1;
       canvas.height = 1;
-
-      setProgress(
-        5 + ((index + 1) / pages.length) * 90
-      );
-
-      await new Promise(
-        (resolve) => requestAnimationFrame(resolve)
-      );
+      setProgress(5 + ((index + 1) / pages.length) * 90);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
     }
 
-    if (!pdf) {
-      throw new Error('Tidak ada halaman yang berhasil diproses.');
-    }
+    if (!pdf) throw new Error('Tidak ada halaman yang berhasil diproses.');
 
-    const output =
-      `${safeFilename(el.outputName.value)}.pdf`;
-
+    const output = `${safeFilename(document.querySelector('#wordFileName').value)}.pdf`;
     pdf.save(output);
-
     setProgress(100);
-
-    showStatus(
-      `Konversi selesai. File ${output} berhasil dibuat.`,
-      'success'
-    );
-
+    showStatus(`Konversi selesai. File ${output} berhasil dibuat.`, 'success');
   } catch (error) {
     console.error('Word to PDF error:', error);
-
-    showStatus(
-      `Konversi Word ke PDF gagal: ${error.message}`,
-      'error'
-    );
-
+    showStatus(`Konversi Word ke PDF gagal: ${error.message}`, 'error');
   } finally {
     busy = false;
-
     el.convert.disabled = !selectedFile;
-
-    el.convert.querySelector('span').textContent =
-      'Konversi ke PDF';
+    el.convert.querySelector('span').textContent = 'Konversi ke PDF';
   }
 }
 
-/* =========================================
-   DROPZONE
-========================================= */
-
 function bindDropzone() {
   el.dropzone.addEventListener('click', (event) => {
-    if (!event.target.closest('button')) {
-      el.input.click();
-    }
+    if (!event.target.closest('button')) el.input.click();
   });
 
   el.dropzone.addEventListener('keydown', (event) => {
-    if (
-      event.key === 'Enter' ||
-      event.key === ' '
-    ) {
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       el.input.click();
     }
@@ -354,37 +248,15 @@ function bindDropzone() {
 
   el.dropzone.addEventListener('drop', (event) => {
     event.preventDefault();
-
     el.dropzone.classList.remove('is-dragover');
-
     selectDocx(event.dataTransfer.files[0]);
   });
 }
 
-/* =========================================
-   INITIALIZE
-========================================= */
-
 export function initWordToPdf() {
-  el.browse.addEventListener(
-    'click',
-    () => el.input.click()
-  );
-
-  el.input.addEventListener(
-    'change',
-    (event) => selectDocx(event.target.files[0])
-  );
-
-  el.remove.addEventListener(
-    'click',
-    removeDocx
-  );
-
-  el.convert.addEventListener(
-    'click',
-    convertWordToPdf
-  );
-
+  el.browse.addEventListener('click', () => el.input.click());
+  el.input.addEventListener('change', (event) => selectDocx(event.target.files[0]));
+  el.remove.addEventListener('click', removeDocx);
+  el.convert.addEventListener('click', convertWordToPdf);
   bindDropzone();
 }
